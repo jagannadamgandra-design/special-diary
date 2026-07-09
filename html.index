@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Creative Magic Space</title>
+    <style>
+        /* Fun, colorful styles for kids */
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #FFE5EC, #F0E6FF);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            transition: background 0.5s ease;
+            min-height: 100vh;
+        }
+
+        /* Rainbow Theme Classes */
+        body.pink-theme { background: linear-gradient(135deg, #FFE5EC, #F0E6FF); }
+        body.blue-theme { background: linear-gradient(135deg, #D9F2FF, #E8F0FE); }
+        body.green-theme { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+        body.yellow-theme { background: linear-gradient(135deg, #FFF9C4, #FFECB3); }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #FF477E;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px #FFF;
+            margin-bottom: 10px;
+        }
+
+        /* Theme Selector Buttons */
+        .theme-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .theme-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* App Sections */
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+            border: 3px solid #FFF;
+            position: relative;
+        }
+
+        #todo-section { border-color: #FF7096; }
+        #diary-section { border-color: #4EA8DE; }
+        #notes-section { border-color: #70E000; }
+
+        h2 { margin-top: 0; font-size: 1.5rem; }
+
+        /* Inputs and Buttons */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input, textarea {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        button {
+            background: #6C5CE7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        /* Lists */
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            background: #F8F9FA;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn { background: #FF5C5C; padding: 5px 10px; font-size: 0.8rem; }
+
+        /* Diary Privacy Lock Overlay */
+        .diary-lock-screen {
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        .hidden { display: none !important; }
+
+        .diary-entry {
+            background: #F0F8FF;
+            border-left: 5px solid #4EA8DE;
+            padding: 12px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 10px;
+        }
+        .diary-date { font-size: 0.8rem; color: #777; font-weight: bold; }
+    </style>
+</head>
+<body class="pink-theme">
+
+<div class="container">
+    <header>
+        <h1>✨ Magic Notebook ✨</h1>
+        <!-- Theme Buttons -->
+        <div class="theme-selector">
+            <button class="theme-btn" style="background: #FFE5EC;" onclick="changeTheme('pink')"></button>
+            <button class="theme-btn" style="background: #D9F2FF;" onclick="changeTheme('blue')"></button>
+            <button class="theme-btn" style="background: #E8F5E9;" onclick="changeTheme('green')"></button>
+            <button class="theme-btn" style="background: #FFF9C4;" onclick="changeTheme('yellow')"></button>
+        </div>
+    </header>
+
+    <!-- 1. TO DO LIST -->
+    <div class="section" id="todo-section">
+        <h2 style="color: #FF7096;">✅ My Tasks For Today</h2>
+        <div class="input-group">
+            <input type="text" id="todo-input" placeholder="Add a new chore or goal...">
+            <button onclick="addTodo()" style="background: #FF7096;">Add!</button>
+        </div>
+        <ul id="todo-list"></ul>
+    </div>
+
+    <!-- 2. SECRET DIARY WITH PASSWORD -->
+    <div class="section" id="diary-section">
+        <h2 style="color: #4EA8DE;">🔒 My Secret Diary</h2>
+        
+        <!-- Lock UI -->
+        <div id="diary-lock" class="diary-lock-screen">
+            <p id="lock-message">🔒 This diary is locked! Enter your secret code:</p>
+            <div class="input-group" style="justify-content: center;">
+                <input type="password" id="password-input" placeholder="Enter Password..." style="max-width: 200px;">
+                <button onclick="unlockDiary()" style="background: #4EA8DE;">Open 🗝️</button>
+            </div>
+            <button onclick="resetPasswordPrompt()" style="background: #aaa; font-size: 0.7rem; padding: 5px 10px;">Reset Password</button>
+        </div>
+
+        <!-- Secret Content (Hidden by default) -->
+        <div id="diary-content" class="hidden">
+            <div class="input-group" style="flex-direction: column;">
+                <textarea id="diary-input" rows="3" placeholder="Write your secret thoughts here..."></textarea>
+                <div style="display: flex; justify-content: space-between; width: 100%;">
+                    <button onclick="lockDiaryBackend()" style="background: #aaa;">Lock Diary 🔒</button>
+                    <button onclick="addDiary()" style="background: #4EA8DE;">Save Memory 💖</button>
+                </div>
+            </div>
+            <div id="diary-logs"></div>
+        </div>
+    </div>
+
+    <!-- 3. IMPORTANT NOTES -->
+    <div class="section" id="notes-section">
+        <h2 style="color: #70E000;">📌 Neat Notes (Point by Point)</h2>
+        <div class="input-group">
+            <input type="text" id="note-input" placeholder="Type an important fact...">
+            <button onclick="addNote()" style="background: #70E000;">Bullet It! 📌</button>
+        </div>
+        <ul id="notes-list" style="list-style-type: disc; padding-left: 20px;"></ul>
+    </div>
+</div>
+
+<script>
+    // --- SOUND EFFECTS ---
+    // We generate safe synthesizer sounds using the browser's audio chips so we don't need external file links!
+    function playPopSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, ctx.currentTime); 
+        osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.1);
+    }
+
+    function playSuccessSound() {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5 note
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5 note
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+    }
+
+    // --- THEME CHANGING ---
+    function changeTheme(themeName) {
+        playPopSound();
+        document.body.className = themeName + '-theme';
+    }
+
+    // --- PASSWORD & DIARY LOGIC ---
+    // Checks if a password already exists on this machine
+    if(!localStorage.getItem('diaryPassword')) {
+        document.getElementById('lock-message').innerText = "✨ Setup Time! Create a secret code for your diary:";
+    }
+
+    function unlockDiary() {
+        const inputPass = document.getElementById('password-input').value;
+        const savedPass = localStorage.getItem('diaryPassword');
+
+        if (!savedPass) {
+            if(inputPass.trim() === "") { alert("Please type a real password!"); return; }
+            localStorage.setItem('diaryPassword', inputPass);
+            alert("Password set successfully! Don't forget it!");
+            showDiaryContent();
+        } else if (inputPass === savedPass) {
+            playSuccessSound();
+            showDiaryContent();
+        } else {
+            alert("❌ Wrong code! Try again.");
+        }
+        document.getElementById('password-input').value = '';
+    }
+
+    function showDiaryContent() {
+        document.getElementById('diary-lock').classList.add('hidden');
+        document.getElementById('diary-content').classList.remove('hidden');
+    }
+
+    function lockDiaryBackend() {
+        playPopSound();
+        document.getElementById('diary-lock').classList.remove('hidden');
+        document.getElementById('diary-content').classList.add('hidden');
+        document.getElementById('lock-message').innerText = "🔒 Locked! Enter your secret code:";
+    }
+
+    function resetPasswordPrompt() {
+        let confirmReset = confirm("Are you sure you want to reset the password?");
+        if(confirmReset) {
+            localStorage.removeItem('diaryPassword');
+            location.reload();
+        }
+    }
+
+    // --- CORE LOGIC ---
+    function addTodo() {
+        const input = document.getElementById('todo-input');
+        if (input.value.trim() === '') return;
+        playPopSound();
+        const ul = document.getElementById('todo-list');
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${input.value}</span> <button class="delete-btn" onclick="playSuccessSound(); this.parentElement.remove()">Done!</button>`;
+        ul.appendChild(li);
+        input.value = '';
+    }
+
+    function addDiary() {
+        const input = document.getElementById('diary-input');
+        if (input.value.trim() === '') return;
+        playSuccessSound();
+        const container = document.getElementById('diary-logs');
+        const entry = document.createElement('div');
+        entry.className = 'diary-entry';
+        const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        entry.innerHTML = `<div class="diary-date">📅 ${date}</div><p style="margin: 5px 0 0 0;">${input.value}</p>`;
+        container.insertBefore(entry, container.firstChild);
+        input.value = '';
+    }
+
+    function addNote() {
+        const input = document.getElementById('note-input');
+        if (input.value.trim() === '') return;
+        playPopSound();
+        const ul = document.getElementById('notes-list');
+        const li = document.createElement('li');
+        li.style.display = 'list-item';
+        li.style.marginBottom = '10px';
+        li.innerHTML = `<span>${input.value}</span>`;
+        ul.appendChild(li);
+        input.value = '';
+    }
+</script>
+</body>
+</html>
